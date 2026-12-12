@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 2: The skill file</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <p class="kicker">Software factory · Lesson 2 of ~7 · 15 minutes + build</p>
+  <h1>The skill file</h1>
+  <p class="lede"><code>/factory</code> is one Markdown file. Today you write its front door.</p>
+
+  <div class="callout goal">
+    <p><strong>Your win today:</strong> a real <code>.claude/skills/factory/SKILL.md</code> in your repo that you can type <code>/factory …</code> into, and that correctly reads which of the four commands you meant. It builds nothing yet. That comes later.</p>
+  </div>
+
+  <h2>1. What a skill is</h2>
+  <p>
+    A skill is a folder with a <code>SKILL.md</code> inside. The file has two parts: YAML <strong>frontmatter</strong> between <code>---</code> lines, and Markdown <strong>instructions</strong> that Claude follows when the skill runs. The folder name becomes the command you type
+    <span class="cite">(<a href="https://code.claude.com/docs/en/skills">Claude Code docs: skills</a>)</span>.
+  </p>
+  <p>
+    Remember the <strong>orchestrator</strong> from <a href="0001-the-factory-loop.html">lesson 1</a>? This file <em>is</em> the orchestrator. When you type <code>/factory</code>, your main Claude session reads <code>SKILL.md</code> and follows it: it starts the agents, reads their files and ships. The skill holds the recipe; the session does the cooking.
+  </p>
+
+  <h2>2. Where it lives</h2>
+  <table>
+    <thead><tr><th>Location</th><th>Who gets it</th></tr></thead>
+    <tbody>
+      <tr><td><code>~/.claude/skills/&lt;name&gt;/SKILL.md</code></td><td>You, in every project on this machine. This is where Matt Pocock's skills went.</td></tr>
+      <tr><td><code>.claude/skills/&lt;name&gt;/SKILL.md</code></td><td>Anyone working in this repo, once committed</td></tr>
+    </tbody>
+  </table>
+  <p>The factory knows <em>this</em> repo's gate, branches and remote, so it is a <strong>project</strong> skill. Claude Code watches these folders, so a saved edit takes effect in your current session. If a new skill does not show up, run <code>/reload-skills</code> <span class="cite">(<a href="https://code.claude.com/docs/en/skills">docs: Edit a skill during a session</a>)</span>.</p>
+
+  <h2>3. The frontmatter, line by line</h2>
+<pre><code>---
+name: factory
+description: Run a feature through the software factory, from spec to merge.
+argument-hint: &lt;feature&gt; | next | approve &lt;job-id&gt; | rework &lt;job-id&gt; &lt;note&gt;
+disable-model-invocation: true
+---</code></pre>
+  <table>
+    <tbody>
+      <tr><td><code>name</code></td><td>The command name. Optional; it defaults to the folder name, so here it just makes that explicit.</td></tr>
+      <tr><td><code>description</code></td><td>What it does and when to use it. Claude normally reads this to decide when to load a skill <em>by itself</em>.</td></tr>
+      <tr><td><code>argument-hint</code></td><td>The grey hint you see while typing <code>/factory</code> in autocomplete.</td></tr>
+      <tr><td><code>disable-model-invocation</code></td><td><code>true</code> means Claude can never start this skill by itself. Only you typing <code>/factory</code> can. Spec 05: on "because the skill can push to a public <code>main</code>".</td></tr>
+    </tbody>
+  </table>
+
+  <h2>4. Reading what you typed</h2>
+  <p>Text you type after the command is put into the instructions through placeholders <span class="cite">(<a href="https://code.claude.com/docs/en/skills">docs: Pass arguments to skills</a>)</span>:</p>
+  <table>
+    <thead><tr><th>Placeholder</th><th>For <code>/factory rework 004-favicon make it bigger</code></th></tr></thead>
+    <tbody>
+      <tr><td><code>$ARGUMENTS</code></td><td><code>rework 004-favicon make it bigger</code>, the whole string</td></tr>
+      <tr><td><code>$0</code> (same as <code>$ARGUMENTS[0]</code>)</td><td><code>rework</code></td></tr>
+      <tr><td><code>$1</code></td><td><code>004-favicon</code></td></tr>
+    </tbody>
+  </table>
+  <p>
+    Counting starts at <strong>0</strong>. The spec uses only <code>$ARGUMENTS</code> and lets Claude split it, because a feature request is free text like <code>add a favicon</code> and has no fixed word positions.
+  </p>
+
+  <div class="callout">
+    <p><strong>Watch out:</strong> instructions in a skill are a prompt, not code. "If the first word is <code>next</code>" works because Claude reads it carefully. Write it like a precise checklist for a careful colleague, not like a program.</p>
+  </div>
+
+  <h2>Practice: check your understanding</h2>
+  <div class="quiz">
+    <script type="application/json">
+    [
+      {"q": "Where should the factory's skill file go?",
+       "options": ["~/.claude/skills/factory/SKILL.md", ".claude/skills/factory/SKILL.md", ".claude/agents/factory/SKILL.md", ".claude/commands/factory/SKILL.md"],
+       "answer": 1,
+       "why": "It is specific to this repo, so it is a project skill, committed under the repo's own .claude/skills/."},
+      {"q": "You type /factory rework 004-favicon make the button bigger. What does $ARGUMENTS hold?",
+       "options": ["Everything typed after /factory, as one string", "Only the first word typed after /factory", "Only the note, after the job id", "The whole line, including the /factory itself"],
+       "answer": 0,
+       "why": "$ARGUMENTS is the full argument string as typed, without the command name."},
+      {"q": "In /factory approve 004-favicon, which placeholder holds the job id?",
+       "options": ["$0", "$1", "$2", "$ARGUMENTS[2]"],
+       "answer": 1,
+       "why": "Counting starts at 0: $0 is approve, $1 is 004-favicon."},
+      {"q": "What does disable-model-invocation: true change?",
+       "options": ["The skill runs without any model at all", "Subagents it spawns cannot choose their own model", "Claude cannot start it; only typing /factory can", "The skill hides from the slash command menu"],
+       "answer": 2,
+       "why": "It stops Claude loading the skill on its own. You can still type /factory yourself."},
+      {"q": "So who is the description mainly for, in /factory's case?",
+       "options": ["It is capped at twenty characters for slash commands", "The orchestrator copies it into every single agent prompt", "Descriptions are always ignored when a skill takes arguments", "Claude never auto-loads it, so nothing matches on it"],
+       "answer": 3,
+       "why": "Normally Claude matches requests against descriptions. Here Claude may not auto-start it, so the description just tells people what /factory does."}
+    ]
+    </script>
+  </div>
+
+  <h2>Build: write your front door</h2>
+  <p>Create <code>.claude/skills/factory/SKILL.md</code> in your <code>link-to-bio</code> repo, <strong>yourself</strong>, in any editor. It must:</p>
+  <ol>
+    <li>Start with the frontmatter from section 3, exactly. It is in <a href="https://github.com/Domakonda/link-to-bio/blob/main/spec/05-factory.md">spec 05, "The orchestrator"</a>.</li>
+    <li>Have a <code>## Commands</code> section that reads <code>$ARGUMENTS</code> and decides which command it is:
+      <ul>
+        <li><code>next</code> alone → run the first unchecked backlog item</li>
+        <li><code>approve &lt;job-id&gt;</code> → merge that job</li>
+        <li><code>rework &lt;job-id&gt; &lt;note&gt;</code> → send it back with the note</li>
+        <li>anything else → a new feature request</li>
+      </ul>
+    </li>
+    <li>For now, end with: the factory is not built yet, so say which command was understood (and its job id, note or feature text), then stop and change nothing.</li>
+    <li>Handle a mistake: <code>approve</code> or <code>rework</code> with no job id prints the reason and stops.</li>
+  </ol>
+
+  <h3>Test it</h3>
+  <p>Save, then in Claude Code type each of these and check the answer:</p>
+<pre><code>/factory add a favicon
+/factory next
+/factory approve 004-favicon
+/factory rework 004-favicon make the icon bigger
+/factory approve
+/factory next steps page for new visitors</code></pre>
+  <p>The last one is a trap. Should it run the backlog, or is it a feature request? Make your file decide on purpose.</p>
+
+  <div class="recall">
+    <p>Done? Write here in one or two lines how your file tells <code>next</code> apart from a feature that starts with "next". Then compare with a model answer.</p>
+    <textarea aria-label="Your answer"></textarea>
+    <button type="button">Reveal a model answer</button>
+    <div hidden>
+<pre><code>## Commands
+
+Read `$ARGUMENTS` and pick one command:
+
+- Exactly `next`, with nothing after it: run the first unchecked item in factory/backlog.md.
+- First word `approve`, then a job id: merge that job.
+- First word `rework`, then a job id, then a note: send the job back to the builder with the note.
+- Anything else, including text that only starts with "next": a new feature request; the whole of `$ARGUMENTS` is the feature.
+
+If `approve` or `rework` has no job id, or `rework` has no note,
+say what is missing and stop.
+
+## Not built yet
+
+Say which command you understood and its job id, note or feature text.
+Then stop. Change no files and run no commands.</code></pre>
+      <p>Yours can be worded differently. What matters: <strong>"exactly <code>next</code>, alone"</strong>, so a feature like "next steps page" is not mistaken for the backlog.</p>
+    </div>
+  </div>
+
+  <div class="callout goal">
+    <p><strong>Then ask me:</strong> "review my SKILL.md". I'll read your file, try the six commands with you, and tell you what to tighten before lesson 3, where the first agent file goes in.</p>
+  </div>
+
+  <h2>Read next</h2>
+  <p>Primary source: <a href="https://code.claude.com/docs/en/skills">Claude Code docs: Extend Claude with skills</a>. Read three sections: "Where skills live", "Frontmatter reference" and "Pass arguments to skills".</p>
+  <p>Cheat sheet: <a href="../reference/skill-file.html">Skill file</a> · <a href="../reference/factory-map.html">Factory map</a></p>
+
+  <nav class="pager">
+    <a href="0001-the-factory-loop.html">← Lesson 1: The factory loop</a>
+    <span>Next: Lesson 3, agent files (coming)</span>
+  </nav>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

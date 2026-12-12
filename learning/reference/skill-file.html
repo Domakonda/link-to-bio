@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skill file</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <p class="kicker">Reference · from <a href="../lessons/0002-the-skill-file.html">Lesson 2</a></p>
+  <h1>Skill file</h1>
+
+  <h2>Shape</h2>
+<pre><code>.claude/skills/&lt;name&gt;/SKILL.md     project skill, commit it
+~/.claude/skills/&lt;name&gt;/SKILL.md   personal, every project
+
+---
+name: factory                      # optional, defaults to folder name
+description: What it does and when to use it.
+argument-hint: &lt;feature&gt; | next    # autocomplete hint
+disable-model-invocation: true     # only a person typing /name starts it
+---
+Instructions Claude follows when the skill runs.
+Feature request: $ARGUMENTS</code></pre>
+
+  <h2>Placeholders</h2>
+  <table>
+    <tbody>
+      <tr><td><code>$ARGUMENTS</code></td><td>everything typed after the command</td></tr>
+      <tr><td><code>$0</code>, <code>$1</code> … = <code>$ARGUMENTS[N]</code></td><td>one word, counting from 0; quote multi-word values</td></tr>
+      <tr><td>no placeholder in the file</td><td>Claude Code appends <code>ARGUMENTS: &lt;value&gt;</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Other frontmatter you may meet</h2>
+  <table>
+    <tbody>
+      <tr><td><code>allowed-tools</code></td><td>tools usable without asking once the skill runs</td></tr>
+      <tr><td><code>model</code></td><td>model for that turn, or <code>inherit</code></td></tr>
+      <tr><td><code>context: fork</code></td><td>run the skill in its own subagent context</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Habits</h2>
+  <ul>
+    <li>Edits apply in the current session; if a new skill is missing, <code>/reload-skills</code>.</li>
+    <li>A skill is a prompt: write precise checklists, and name edge cases ("exactly <code>next</code>, alone").</li>
+  </ul>
+  <p class="cite">Source: <a href="https://code.claude.com/docs/en/skills">Claude Code docs: skills</a>, read 2026-12-12.</p>
+</main>
+</body>
+</html>
