@@ -1,0 +1,140 @@
+/* Shared course stylesheet. Every lesson and reference page links this file. */
+:root {
+  --paper: #FFFBF5;
+  --ink: #10272E;
+  --muted: #4A5A5E;
+  --abyss: #0B3C49;
+  --coral: #FF7F66;
+  --ember: #8A2A17;
+  --sand: #F6E7CF;
+  --foam: #EEF5F4;
+  --good: #1F6B4A;
+  --good-bg: #E3F2EA;
+  --bad-bg: #FBE6E1;
+  --rule: rgba(16, 39, 46, 0.14);
+  --serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif;
+  --sans: "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Code", Consolas, ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1.125rem/1.6 var(--serif);
+}
+
+main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 5rem;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--ember);
+  font: 600 0.8rem/1.2 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+h1 { margin: 0.4rem 0 0.5rem; font-size: 2.2rem; line-height: 1.15; }
+h2 { margin: 2.6rem 0 0.6rem; font-size: 1.4rem; }
+h3 { margin: 1.6rem 0 0.4rem; font: 700 1rem/1.3 var(--sans); }
+.lede { margin-top: 0; color: var(--muted); font-size: 1.2rem; }
+
+a { color: var(--abyss); text-decoration-color: var(--coral); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible, textarea:focus-visible {
+  outline: 2px solid var(--coral);
+  outline-offset: 2px;
+}
+
+code { font: 0.9em var(--mono); background: var(--foam); padding: 0.05em 0.3em; border-radius: 4px; }
+pre {
+  overflow-x: auto;
+  padding: 1rem;
+  background: var(--abyss);
+  color: var(--paper);
+  border-radius: 8px;
+  font: 0.78rem/1.35 var(--mono);
+}
+pre code { background: none; padding: 0; }
+
+table { width: 100%; border-collapse: collapse; font: 0.95rem/1.45 var(--sans); }
+th, td { padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+th { font-weight: 700; }
+
+.callout {
+  margin: 1.5rem 0;
+  padding: 1rem 1.2rem;
+  background: var(--sand);
+  border-left: 4px solid var(--ember);
+  border-radius: 0 8px 8px 0;
+}
+.callout > :first-child { margin-top: 0; }
+.callout > :last-child { margin-bottom: 0; }
+
+.goal { background: var(--foam); border-left-color: var(--abyss); }
+
+.cite { color: var(--muted); font-size: 0.85em; }
+
+nav.pager {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 3rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font: 0.95rem var(--sans);
+}
+
+/* Quiz component, driven by assets/quiz.js */
+.quiz { margin: 1.5rem 0; font-family: var(--sans); }
+.quiz-q { margin: 1.4rem 0; padding: 1rem 1.2rem; border: 1px solid var(--rule); border-radius: 10px; }
+.quiz-q p.prompt { margin: 0 0 0.8rem; font-weight: 600; }
+.quiz-options { display: grid; gap: 0.5rem; }
+.quiz-options button {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  font: 0.95rem/1.35 var(--sans);
+  text-align: left;
+  cursor: pointer;
+}
+.quiz-options button:hover:not(:disabled) { border-color: var(--abyss); }
+.quiz-options button[data-result="right"] { background: var(--good-bg); border-color: var(--good); }
+.quiz-options button[data-result="wrong"] { background: var(--bad-bg); border-color: var(--ember); }
+.quiz-options.inline { grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr)); }
+.quiz-feedback { margin: 0.8rem 0 0; font-size: 0.95rem; }
+.quiz-feedback:empty { display: none; }
+.quiz-score { font-weight: 700; }
+
+/* Recall box: write first, then reveal */
+.recall textarea {
+  width: 100%;
+  min-height: 7rem;
+  padding: 0.7rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  font: 0.95rem/1.5 var(--mono);
+}
+.recall button {
+  margin-top: 0.6rem;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--abyss);
+  color: var(--paper);
+  font: 600 0.9rem var(--sans);
+  cursor: pointer;
+}
+
+@media print {
+  body { background: #fff; font-size: 11pt; }
+  main { max-width: none; padding: 0; }
+  .quiz, .recall, nav.pager { display: none; }
+  pre { background: #fff; color: #000; border: 1px solid #999; }
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Factory map</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <p class="kicker">Reference · from <a href="../lessons/0001-the-factory-loop.html">Lesson 1</a></p>
+  <h1>Factory map</h1>
+
+  <h2>Flow</h2>
+<pre><code>/factory &lt;feature&gt;
+  spec-writer (opus)      → spec.md      RISK: low | medium | high
+  builder (inherit)       → code on factory/&lt;job-id&gt;, build.md, make check green
+  security (opus) · ux · ui · code (sonnet), in parallel
+                          → round-N/review-*.md   VERDICT: PASS | CHANGES
+  wait for all 4 → any CHANGES in round 1 → resume same builder → round 2
+  approver (inherit)      → decision.md  MERGE | PR | ESCALATE</code></pre>
+
+  <h2>Doors</h2>
+  <table>
+    <thead><tr><th>Decision</th><th>Risk</th><th>Result</th><th>Board stage</th></tr></thead>
+    <tbody>
+      <tr><td><code>MERGE</code></td><td>low</td><td>merge to main and push</td><td><code>merged</code></td></tr>
+      <tr><td><code>PR</code></td><td>medium</td><td>push branch, open PR</td><td><code>pr-open</code></td></tr>
+      <tr><td><code>ESCALATE</code></td><td>high</td><td>push nothing, give a one-line reason</td><td><code>needs-human</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Rules</h2>
+  <ul>
+    <li>Agents share <strong>files</strong>, never chat. Prompts carry only paths, job id and round.</li>
+    <li>Each agent writes only its own file. Only the builder edits code, and only in the worktree.</li>
+    <li>Only the orchestrator pushes, merges, opens PRs and writes <code>board.json</code>.</li>
+    <li>Wait for all four reviews. At most two rounds.</li>
+    <li><code>CHANGES</code> needs a blocker. Taste is a note.</li>
+    <li>The approver re-runs the gate and can raise risk, never lower it.</li>
+    <li>Factory changes are never low risk. A failing gate is never shipped, even on <code>/factory approve</code>.</li>
+  </ul>
+
+  <h2>Commands</h2>
+  <table>
+    <tbody>
+      <tr><td><code>/factory &lt;feature&gt;</code></td><td>new job</td></tr>
+      <tr><td><code>/factory next</code></td><td>first unchecked backlog item</td></tr>
+      <tr><td><code>/factory approve &lt;id&gt;</code></td><td>merge a pr-open or needs-human job</td></tr>
+      <tr><td><code>/factory rework &lt;id&gt; &lt;note&gt;</code></td><td>send it back to the builder</td></tr>
+    </tbody>
+  </table>
+  <p class="cite">Source: <a href="../source/spec-02-software-factory.md">Spec 02</a>.</p>
+</main>
+</body>
+</html>

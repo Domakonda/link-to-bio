@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lesson 1: The factory loop</title>
+  <link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main>
+  <p class="kicker">Software factory · Lesson 1 of ~7 · 10 minutes</p>
+  <h1>The factory loop</h1>
+  <p class="lede">One feature goes in. Seven specialists handle it. It comes out one of three doors.</p>
+
+  <div class="callout goal">
+    <p><strong>Your win today:</strong> take any feature request and predict, before running anything, which agents touch it and which door it leaves by. You will need this map for every part you build later.</p>
+  </div>
+
+  <h2>1. The big idea</h2>
+  <p>
+    <code>/factory</code> is a <strong>skill</strong>: a set of instructions you start by typing a slash command.
+    It does no building itself. It is the <strong>orchestrator</strong>: it starts other agents, waits for them, reads what they wrote, and decides what happens next.
+  </p>
+  <p>
+    The agents are Claude Code <strong>subagents</strong>. Each one
+    "runs in its own context window with a custom system prompt, specific tool access" and permissions
+    <span class="cite">(<a href="https://code.claude.com/docs/en/sub-agents">Claude Code docs: subagents</a>)</span>.
+    That means a reviewer starts fresh: it has not seen the builder's reasoning, so it judges the code, not the story about the code.
+  </p>
+  <p>
+    Because each agent starts fresh, they talk through <strong>files</strong>. The spec says: "Context comes from files, never from the conversation"
+    <span class="cite">(<a href="../source/spec-02-software-factory.md">Spec 02, Agents</a>)</span>.
+    Think of the job folder as the conveyor belt between stations.
+  </p>
+
+  <h2>2. The seven stations</h2>
+  <table>
+    <thead><tr><th>Agent</th><th>Job</th><th>Writes</th><th>Model</th></tr></thead>
+    <tbody>
+      <tr><td>spec-writer</td><td>Turns the request into a spec with a risk level and checkable criteria</td><td><code>spec.md</code></td><td>opus</td></tr>
+      <tr><td>builder</td><td>Writes code and tests on its own branch until <code>make check</code> passes</td><td>code, <code>build.md</code></td><td>inherit</td></tr>
+      <tr><td>review-security</td><td rowspan="4">Four reviewers run <em>at the same time</em>, each through one lens: security, UX, UI design, code quality</td><td rowspan="4"><code>round-N/review-*.md</code></td><td>opus</td></tr>
+      <tr><td>review-ux</td><td>sonnet</td></tr>
+      <tr><td>review-ui</td><td>sonnet</td></tr>
+      <tr><td>review-code</td><td>sonnet</td></tr>
+      <tr><td>approver</td><td>Re-runs the gate, reads everything, picks the door</td><td><code>decision.md</code></td><td>inherit</td></tr>
+    </tbody>
+  </table>
+  <p class="cite">
+    Why two on Opus? Writing the spec and judging security need the most judgement; the other reviews are narrower checks.
+    <code>inherit</code> means "use whatever model the session is on" <span class="cite">(<a href="https://code.claude.com/docs/en/sub-agents">subagent <code>model</code> field</a>)</span>.
+  </p>
+
+  <h2>3. The loop</h2>
+<pre><code>feature
+  → spec-writer        writes spec.md, sets RISK
+  → builder            builds on branch factory/&lt;job-id&gt;
+  → 4 reviewers        security · ux · ui · code, in parallel
+  → WAIT FOR ALL 4
+      any CHANGES and this was round 1?  → resume the SAME builder → review again (round 2)
+      otherwise                          → approver
+  → approver           MERGE · PR · ESCALATE</code></pre>
+  <p>Three rules make the loop predictable:</p>
+  <ol>
+    <li><strong>Wait for all four.</strong> The builder is never interrupted mid-round, so it gets every complaint at once.</li>
+    <li><strong>At most two review rounds.</strong> After round 2 the approver runs no matter what. A blocker still standing means it escalates.</li>
+    <li><strong>A verdict is binary.</strong> A review's first line is <code>VERDICT: PASS</code> or <code>VERDICT: CHANGES</code>. <code>CHANGES</code> needs a real blocker: a bug, security hole, unmet criterion or broken standard. Taste is only a note.</li>
+  </ol>
+
+  <h2>4. The three doors</h2>
+  <table>
+    <thead><tr><th>Risk</th><th>Decision</th><th>What happens</th><th>Typical changes</th></tr></thead>
+    <tbody>
+      <tr><td>low</td><td><code>MERGE</code></td><td>Merged and pushed to <code>main</code>. No person involved.</td><td>Copy, styling, tests, an isolated page</td></tr>
+      <tr><td>medium</td><td><code>PR</code></td><td>A pull request opens for you to review.</td><td>Shared logic, config, a dependency, the API's response shape, <code>Makefile</code>, standards, <strong>the factory itself</strong></td></tr>
+      <tr><td>high</td><td><code>ESCALATE</code></td><td>Stops at <code>needs-human</code> with a one-line reason. Nothing is pushed.</td><td>Failing gate, unresolved blocker, auth, billing, secrets, destructive migrations, real product choices</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The approver "can raise the spec's risk but never lower it". And changes to the factory are never low risk,
+    "otherwise it could loosen its own rules and merge the result unseen"
+    <span class="cite">(<a href="../source/spec-02-software-factory.md">Spec 02, approver and Decisions</a>)</span>.
+  </p>
+
+  <div class="callout">
+    <p><strong>Why this matters in your repo:</strong> like the spec's repo, yours has no CI and no branch protection. So the local <code>make check</code> is the only thing between a low-risk change and your public <code>main</code>. That is why every door re-runs the gate.</p>
+  </div>
+
+  <h2>Practice: check your understanding</h2>
+  <div class="quiz">
+    <script type="application/json">
+    [
+      {"q": "Round 1 ends. Security says CHANGES, the other three say PASS. What happens next?",
+       "options": ["Job stops at needs-human and waits for a person",
+                   "Builder resumes and fixes, then all four review again",
+                   "Only the security reviewer runs again on its own",
+                   "Approver runs now and decides on the security point"],
+       "answer": 1,
+       "why": "Any CHANGES in round 1 sends the job back to the same builder, then all four review again as round 2."},
+      {"q": "Round 2 ends and security still says CHANGES. What happens?",
+       "options": ["Builder gets a third round to fix the problem",
+                   "Factory merges anyway because two rounds have now passed",
+                   "Factory deletes the worktree and starts the job over",
+                   "Approver runs, sees the blocker, and escalates to human"],
+       "answer": 3,
+       "why": "Two rounds is the limit. The approver runs, and an unresolved blocker is high risk, so it ESCALATEs to needs-human."},
+      {"q": "Which path puts code on your public main with no person involved?",
+       "options": ["Low risk, where the approver writes MERGE",
+                   "Medium risk, where the approver writes PR",
+                   "High risk, where the approver writes ESCALATE",
+                   "Any risk, once every reviewer says PASS"],
+       "answer": 0,
+       "why": "Only MERGE auto-ships. All PASS is necessary, but medium and high risk still stop for a person."},
+      {"q": "Why does /factory set disable-model-invocation: true?",
+       "options": ["Opus is slow, so it starts only manually",
+                   "Skills with arguments cannot be started by Claude",
+                   "It can push code to a public main",
+                   "The dashboard must be running before each job"],
+       "answer": 2,
+       "why": "Because it can publish code, only a person typing /factory may start it. Claude can never trigger it on its own."},
+      {"q": "How does the builder's work reach the reviewers?",
+       "options": ["The full conversation, copied into each new agent's prompt",
+                   "Files in the job folder, passed to them as absolute paths",
+                   "A shared database that every agent reads and writes",
+                   "board.json, which every agent updates as its work progresses"],
+       "answer": 1,
+       "why": "Agents share files, not chat. And only the orchestrator ever writes board.json."}
+    ]
+    </script>
+  </div>
+
+  <h3>Which door? Sort these six requests</h3>
+  <div class="quiz" data-layout="inline">
+    <script type="application/json">
+    [
+      {"q": "Fix a typo in your bio text.", "options": ["MERGE", "PR", "ESCALATE"], "answer": 0,
+       "why": "Copy change, gate passes, nothing for a person to review."},
+      {"q": "Add a views field to the profile JSON the API returns.", "options": ["MERGE", "PR", "ESCALATE"], "answer": 1,
+       "why": "It changes the API's response shape, which web/ depends on. Medium risk."},
+      {"q": "Add sign-in with a password.", "options": ["MERGE", "PR", "ESCALATE"], "answer": 2,
+       "why": "Auth is always high risk, even if every review passes."},
+      {"q": "Edit review-code.md so missing tests are only a note.", "options": ["MERGE", "PR", "ESCALATE"], "answer": 1,
+       "why": "A change to the factory itself is never low risk, so it cannot loosen its own rules unseen."},
+      {"q": "Add a test for price formatting.", "options": ["MERGE", "PR", "ESCALATE"], "answer": 0,
+       "why": "Tests only. Low risk."},
+      {"q": "After round 2, make check still fails.", "options": ["MERGE", "PR", "ESCALATE"], "answer": 2,
+       "why": "A failing gate is high risk. Approval accepts risk, never a red gate."}
+    ]
+    </script>
+  </div>
+
+  <h3>Recall from memory</h3>
+  <div class="recall">
+    <p>Without scrolling up: write the seven agents in the order they first run, and the three doors.</p>
+    <textarea aria-label="Your answer"></textarea>
+    <button type="button">Reveal</button>
+    <div hidden>
+      <p><strong>spec-writer → builder → security · ux · ui · code</strong> (together) <strong>→ approver.</strong><br>
+      Doors: <strong>MERGE</strong> (low, auto-ship) · <strong>PR</strong> (medium) · <strong>ESCALATE</strong> to needs-human (high).</p>
+    </div>
+  </div>
+
+  <h2>Read next</h2>
+  <p>
+    Primary source: <a href="https://code.claude.com/docs/en/sub-agents">Claude Code docs: Create custom subagents</a>. Read the opening section only. It explains why each station gets its own context window, and it is where lesson 3 starts.
+    Then re-read <a href="../source/spec-02-software-factory.md">Spec 02: "The loop" and "approver"</a>. They should now read easily.
+  </p>
+  <p>Cheat sheet for later: <a href="../reference/factory-map.html">Factory map</a>.</p>
+
+  <div class="callout goal">
+    <p><strong>Stuck or curious?</strong> Ask me in Claude Code. For example: "why wait for all four reviews instead of fixing as they come?" or "what would change if there were no approver?"</p>
+  </div>
+
+  <nav class="pager">
+    <span>Start of course</span>
+    <span>Next: Lesson 2, skills and <code>SKILL.md</code> (coming)</span>
+  </nav>
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
