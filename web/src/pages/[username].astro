@@ -2,8 +2,10 @@
 import LinkGroup from "../components/LinkGroup.astro";
 import Page from "../layouts/Page.astro";
 import { getProfile } from "../lib/api";
+import { initials } from "../lib/initials";
 
 const result = await getProfile(Astro.params.username ?? "");
+const avatar = result.state === "ok" ? initials(result.profile.name) : "";
 
 if (result.state === "not_found") {
   Astro.response.status = 404;
@@ -16,6 +18,11 @@ if (result.state === "not_found") {
 {
   result.state === "ok" && (
     <Page title={`${result.profile.name} | Links`} description={result.profile.bio}>
+      {avatar && (
+        <div class="avatar" aria-hidden="true">
+          {avatar}
+        </div>
+      )}
       <h1>{result.profile.name}</h1>
       <p class="bio">{result.profile.bio}</p>
       {result.profile.groups
@@ -40,6 +47,20 @@ if (result.state === "not_found") {
 }
 
 <style>
+  .avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    margin: 0 auto var(--space-4);
+    border-radius: var(--radius-pill);
+    background: var(--accent-primary);
+    color: var(--text-on-light);
+    font: var(--text-display-lg);
+    letter-spacing: var(--text-display-lg-tracking);
+  }
+
   .bio {
     margin-top: var(--space-4);
     text-align: center;

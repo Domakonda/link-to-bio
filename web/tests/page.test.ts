@@ -175,3 +175,65 @@ test("C6 /favicon.svg is served as a static SVG without calling the API", async 
   );
   expect(apiRequests).toBe(before);
 });
+
+// Tag names of the avatar and the h1 inside main, in document order.
+async function avatarAndHeading(html: string) {
+  const order: string[] = [];
+  const mark = (label: string) => ({
+    element(element: HTMLRewriterTypes.Element) {
+      order.push(`${label}:${element.tagName}`);
+    },
+  });
+  await new HTMLRewriter()
+    .on("main .avatar", mark("avatar"))
+    .on("main h1", mark("h1"))
+    .transform(new Response(html))
+    .text();
+  return order;
+}
+
+test("C2 the profile page shows one avatar with the initials", async () => {
+  const { status, html } = await load(() => Response.json(fixture));
+  expect(status).toBe(200);
+  const avatars = await select(html, "main .avatar");
+  expect(avatars).toHaveLength(1);
+  expect(avatars[0]?.text.trim()).toBe("AD");
+});
+
+test("C3 the avatar comes before the h1, which still holds the name", async () => {
+  const { html } = await load(() => Response.json(fixture));
+  const order = await avatarAndHeading(html);
+  expect(order.map((entry) => entry.split(":")[0])).toEqual(["avatar", "h1"]);
+  expect((await select(html, "main h1"))[0]?.text).toBe("Aravind Domakonda");
+});
+
+test("C4 the avatar is decorative and not interactive", async () => {
+  const { html } = await load(() => Response.json(fixture));
+  const [avatar] = await select(html, "main .avatar");
+  expect(avatar?.attrs["aria-hidden"]).toBe("true");
+  expect(avatar?.attrs.tabindex).toBeUndefined();
+  const [entry] = await avatarAndHeading(html);
+  expect(["avatar:div", "avatar:span"]).toContain(entry ?? "");
+  expect(await select(html, "a .avatar")).toEqual([]);
+  expect(await select(html, "button .avatar")).toEqual([]);
+});
+
+test("C5 a blank name renders the page with no avatar", async () => {
+  const profile = structuredClone(fixture);
+  profile.name = "   ";
+  const { status, html } = await load(() => Response.json(profile));
+  expect(status).toBe(200);
+  expect(await select(html, ".avatar")).toEqual([]);
+});
+
+test("C6 the 404 and 503 pages render no avatar", async () => {
+  const missing = await load(() =>
+    Response.json({ error: "profile_not_found" }, { status: 404 }),
+  );
+  expect(missing.status).toBe(404);
+  expect(await select(missing.html, ".avatar")).toEqual([]);
+
+  const down = await load(() => new Response("down", { status: 500 }));
+  expect(down.status).toBe(503);
+  expect(await select(down.html, ".avatar")).toEqual([]);
+});
