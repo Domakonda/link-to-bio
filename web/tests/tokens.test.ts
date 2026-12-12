@@ -24,3 +24,14 @@ test("components use tokens, never raw values", async () => {
     expect({ file, raw }).toEqual({ file, raw: null });
   }
 });
+
+test("C7 the avatar is a coral circle with ink display type", async () => {
+  const page = await read("web/src/pages/[username].astro");
+  const rule = page.match(/\.avatar \{[^}]*\}/)?.[0] ?? "";
+  expect(rule).toContain("background: var(--accent-primary);");
+  expect(rule).toContain("color: var(--text-on-light);");
+  expect(rule).toContain("border-radius: var(--radius-pill);");
+  expect(rule).toMatch(/font: var\(--text-display-[\w-]+\);/);
+  expect(rule).toContain("width: var(--avatar-size);");
+  expect(rule).toContain("height: var(--avatar-size);");
+});
