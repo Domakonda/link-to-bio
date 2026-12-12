@@ -11,7 +11,7 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.fontsource(),
-      name: "Plus Jakarta Sans",
+      name: "Bricolage Grotesque",
       cssVariable: "--font-display",
       weights: [700, 800],
       styles: ["normal"],
@@ -19,7 +19,7 @@ export default defineConfig({
     },
     {
       provider: fontProviders.fontsource(),
-      name: "Inter",
+      name: "DM Sans",
       cssVariable: "--font-sans",
       weights: [500],
       styles: ["normal"],

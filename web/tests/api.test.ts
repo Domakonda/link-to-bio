@@ -17,7 +17,7 @@ afterAll(() => {
 describe("getProfile", () => {
   test("W1 parses the API fixture without losing a field", async () => {
     respond = () => Response.json(fixture);
-    expect<unknown>(await getProfile("learnwithparam")).toEqual({
+    expect<unknown>(await getProfile("domakonda")).toEqual({
       state: "ok",
       profile: fixture,
     });
@@ -53,14 +53,14 @@ describe("getProfile", () => {
     ["a script URL", () => Response.json(withUrl("javascript:alert(1)"))],
   ])("W2 maps %s to unavailable", async (_name, handler) => {
     respond = handler;
-    expect((await getProfile("learnwithparam")).state).toBe("unavailable");
+    expect((await getProfile("domakonda")).state).toBe("unavailable");
   });
 
   test("W2 maps a network failure to unavailable", async () => {
     const closed = Bun.serve({ port: 0, fetch: () => new Response() });
     process.env.API_URL = closed.url.href;
     await closed.stop(true);
-    expect((await getProfile("learnwithparam")).state).toBe("unavailable");
+    expect((await getProfile("domakonda")).state).toBe("unavailable");
   });
 });
 

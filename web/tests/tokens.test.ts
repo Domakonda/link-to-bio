@@ -1,7 +1,8 @@
 import { expect, test } from "bun:test";
 import { Glob } from "bun";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("../..", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../..", import.meta.url));
 const read = (path: string) => Bun.file(root + path).text();
 
 test("tokens.css holds every CSS token in design.md", async () => {

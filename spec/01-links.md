@@ -2,7 +2,7 @@
 
 One public page at `/learnwithparam` that shows Param's courses, workshops and social links in three groups.
 
-Status: approved on 2026-12-12. Prices and URLs checked against the live pages on 2026-12-12.
+Status: approved on 2026-12-12. Content superseded by spec 02, theme by spec 03, Rust API by spec 04. Prices and URLs checked against the live pages on 2026-12-12.
 
 ## Scope
 

@@ -1,32 +1,32 @@
 /* The values in design.md. --font-display and --font-sans come from astro.config.mjs. */
 :root {
-  --color-forest: #254F1A;
-  --color-lime: #D2E823;
-  --color-lilac: #E9C0E9;
-  --color-plum: #502274;
-  --color-burgundy: #780016;
-  --color-stone: #F3F3F1;
-  --color-white: #FFFFFF;
-  --color-ink: #1E2330;
-  --color-slate: #535862;
+  --color-abyss: #0B3C49;
+  --color-lagoon: #0E5560;
+  --color-coral: #FF7F66;
+  --color-sand: #F6E7CF;
+  --color-ember: #8A2A17;
+  --color-shell: #FFFBF5;
+  --color-foam: #EEF5F4;
+  --color-ink: #10272E;
+  --color-driftwood: #4A5A5E;
 
-  --bg-primary: var(--color-forest);
-  --bg-secondary: var(--color-stone);
-  --bg-elevated: var(--color-white);
-  --bg-subtle: rgba(255, 255, 255, 0.14);
+  --bg-primary: var(--color-abyss);
+  --bg-secondary: var(--color-foam);
+  --bg-elevated: var(--color-shell);
+  --bg-subtle: rgba(255, 251, 245, 0.12);
 
-  --accent-primary: var(--color-lime);
-  --accent-secondary: var(--color-lilac);
-  --accent-deep: var(--color-plum);
+  --accent-primary: var(--color-coral);
+  --accent-secondary: var(--color-sand);
+  --accent-deep: var(--color-ember);
 
-  --text-on-dark: var(--color-white);
-  --text-accent-dark: var(--color-lime);
+  --text-on-dark: var(--color-shell);
+  --text-accent-dark: var(--color-coral);
   --text-on-light: var(--color-ink);
-  --text-muted: var(--color-slate);
+  --text-muted: var(--color-driftwood);
 
-  --border-subtle: rgba(30, 35, 48, 0.08);
+  --border-subtle: rgba(16, 39, 46, 0.08);
   --border-strong: var(--color-ink);
-  --focus-ring: var(--color-lime);
+  --focus-ring: var(--color-coral);
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -36,7 +36,7 @@
 
   --shadow-flat: none;
   --shadow-crisp: 0 4px 0 var(--color-ink);
-  --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.18);
+  --shadow-soft: 0 10px 25px -5px rgba(0, 0, 0, 0.25);
 
   --ease-out-smooth: cubic-bezier(0.25, 1, 0.5, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -73,7 +73,7 @@
   --focus-outline: 2px solid var(--focus-ring);
   --focus-offset: 3px;
 
-  /* Links page sizes, from spec/01-links.md */
+  /* Links page sizes, from spec/01-links.md and spec/03-ocean-coral-theme.md */
   --page-width: 640px;
   --touch-target: 44px;
 }

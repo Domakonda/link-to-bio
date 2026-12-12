@@ -1,8 +1,9 @@
 import { afterAll, beforeAll, expect, test } from "bun:test";
 import fixture from "../../api/tests/fixtures/profile.json";
+import { fileURLToPath } from "node:url";
 
 // Builds the site and runs the real server against a stub API.
-const webDir = new URL("..", import.meta.url).pathname;
+const webDir = fileURLToPath(new URL("..", import.meta.url));
 let respond: () => Response;
 const api = Bun.serve({ port: 0, fetch: () => respond() });
 let server: Bun.Subprocess | undefined;
@@ -49,7 +50,7 @@ afterAll(async () => {
 
 async function load(handler: () => Response) {
   respond = handler;
-  const response = await fetch(`${origin}/learnwithparam`);
+  const response = await fetch(`${origin}/domakonda`);
   return { status: response.status, html: await response.text() };
 }
 
@@ -70,13 +71,13 @@ async function select(html: string, selector: string) {
   return found;
 }
 
-test("W4 renders the 9 links in order with href and rel", async () => {
+test("W4 renders the 5 links in order with href and rel", async () => {
   const { status, html } = await load(() => Response.json(fixture));
   expect(status).toBe(200);
 
   const links = await select(html, "main a");
   const expected = fixture.groups.flatMap<{ url: string }>((group) => group.links);
-  expect(expected).toHaveLength(9);
+  expect(expected).toHaveLength(5);
   expect(links.map((link) => link.attrs.href)).toEqual(
     expected.map((link) => link.url),
   );
@@ -89,18 +90,13 @@ test("W4 renders the 9 links in order with href and rel", async () => {
 test("renders prices and descriptions only where they exist", async () => {
   const { html } = await load(() => Response.json(fixture));
   const prices = await select(html, "main .price");
-  expect(prices.map((price) => price.text)).toEqual([
-    "$1,350",
-    "$350",
-    "$350",
-    "$350",
-  ]);
+  expect(prices).toEqual([]);
   expect(await select(html, "main a p")).toHaveLength(4);
 });
 
 test("sets the title and meta description and ships no JavaScript", async () => {
   const { html } = await load(() => Response.json(fixture));
-  expect((await select(html, "title"))[0]?.text).toBe("Param Harrison | Links");
+  expect((await select(html, "title"))[0]?.text).toBe("Aravind Domakonda | Links");
   const [meta] = await select(html, 'meta[name="description"]');
   expect(meta?.attrs.content).toBe(fixture.bio);
   expect(await select(html, "script")).toEqual([]);
@@ -112,7 +108,7 @@ test("does not render a group with no links", async () => {
   const { html } = await load(() => Response.json(profile));
   const headings = await select(html, "h2");
   expect(headings.map((heading) => heading.text)).toEqual([
-    "Buildcamp",
+    "Featured project",
     "Find me online",
   ]);
 });
