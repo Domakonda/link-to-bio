@@ -1,0 +1,160 @@
+---
+import type { Group } from "../lib/api";
+import { formatPrice } from "../lib/price";
+
+interface Props {
+  group: Group;
+}
+
+const { group } = Astro.props;
+const headingId = `group-${group.id}`;
+---
+
+<section aria-labelledby={headingId}>
+  <h2 id={headingId}>{group.title}</h2>
+  {/* Safari drops list semantics without the role when list-style is none. */}
+  <ul role="list" class={group.layout}>
+    {
+      group.links.map((link) => {
+        const price = formatPrice(link.price_usd);
+        return (
+          <li>
+            <a href={link.url} rel="noopener noreferrer nofollow ugc">
+              <span class="title">{link.title}</span>
+              {price && <span class="price">{price}</span>}
+              {link.description && <p>{link.description}</p>}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+</section>
+
+<style>
+  section {
+    margin-top: var(--space-10);
+  }
+
+  h2 {
+    margin-bottom: var(--space-4);
+    color: var(--text-accent-dark);
+    font: var(--text-heading-md);
+    letter-spacing: var(--text-heading-md-tracking);
+  }
+
+  ul {
+    display: grid;
+    gap: var(--space-4);
+    list-style: none;
+  }
+
+  a {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: var(--space-2) var(--space-4);
+    align-items: baseline;
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+    background: var(--bg-elevated);
+    color: var(--text-on-light);
+    text-decoration: none;
+    transition:
+      background-color var(--duration-fast) var(--ease-out-smooth),
+      color var(--duration-fast) var(--ease-out-smooth);
+  }
+
+  .title,
+  .price {
+    font: var(--text-heading-sm);
+    letter-spacing: var(--text-heading-sm-tracking);
+  }
+
+  .price {
+    white-space: nowrap;
+  }
+
+  p {
+    grid-column: 1 / -1;
+    color: var(--text-muted);
+    transition: color var(--duration-fast) var(--ease-out-smooth);
+  }
+
+  .featured a {
+    padding: var(--space-6);
+    border-radius: var(--radius-xl);
+    background: var(--accent-secondary);
+  }
+
+  .featured .title {
+    font: var(--text-display-lg);
+    letter-spacing: var(--text-display-lg-tracking);
+  }
+
+  .featured .price {
+    color: var(--accent-deep);
+    font: var(--text-heading-md);
+    letter-spacing: var(--text-heading-md-tracking);
+  }
+
+  .featured p {
+    color: inherit;
+  }
+
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--space-3);
+  }
+
+  .pills a {
+    display: flex;
+    align-items: center;
+    min-height: var(--touch-target);
+    padding: var(--space-2) var(--space-5);
+    border-radius: var(--radius-pill);
+  }
+
+  .pills .title {
+    font: var(--text-body-lg);
+    letter-spacing: normal;
+  }
+
+  a:hover {
+    background: var(--accent-secondary);
+  }
+
+  /* Slate is not an approved pairing on lilac, and plum is not on white. */
+  a:hover :is(p, .price) {
+    color: inherit;
+  }
+
+  .featured a:hover {
+    background: var(--bg-elevated);
+  }
+
+  a:focus-visible {
+    outline: var(--focus-outline);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    a {
+      transition:
+        background-color var(--duration-fast) var(--ease-out-smooth),
+        color var(--duration-fast) var(--ease-out-smooth),
+        box-shadow var(--duration-base) var(--ease-out-smooth),
+        transform var(--duration-base) var(--ease-out-smooth);
+    }
+
+    a:hover {
+      box-shadow: var(--shadow-crisp);
+      transform: var(--hover-lift);
+    }
+
+    a:active {
+      transform: var(--press-scale);
+    }
+  }
+</style>

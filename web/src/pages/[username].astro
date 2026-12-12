@@ -1,0 +1,47 @@
+---
+import LinkGroup from "../components/LinkGroup.astro";
+import Page from "../layouts/Page.astro";
+import { getProfile } from "../lib/api";
+
+const result = await getProfile(Astro.params.username ?? "");
+
+if (result.state === "not_found") {
+  Astro.response.status = 404;
+} else if (result.state === "unavailable") {
+  Astro.response.status = 503;
+  console.error("Profile request failed:", result.cause);
+}
+---
+
+{
+  result.state === "ok" && (
+    <Page title={`${result.profile.name} | Links`} description={result.profile.bio}>
+      <h1>{result.profile.name}</h1>
+      <p class="bio">{result.profile.bio}</p>
+      {result.profile.groups
+        .filter((group) => group.links.length > 0)
+        .map((group) => <LinkGroup group={group} />)}
+    </Page>
+  )
+}
+{
+  result.state === "not_found" && (
+    <Page title="Profile not found">
+      <h1>Profile not found</h1>
+    </Page>
+  )
+}
+{
+  result.state === "unavailable" && (
+    <Page title="Page unavailable">
+      <h1>This page is unavailable. Try again shortly.</h1>
+    </Page>
+  )
+}
+
+<style>
+  .bio {
+    margin-top: var(--space-4);
+    text-align: center;
+  }
+</style>
