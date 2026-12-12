@@ -5,7 +5,14 @@ import { fileURLToPath } from "node:url";
 // Builds the site and runs the real server against a stub API.
 const webDir = fileURLToPath(new URL("..", import.meta.url));
 let respond: () => Response;
-const api = Bun.serve({ port: 0, fetch: () => respond() });
+let apiRequests = 0;
+const api = Bun.serve({
+  port: 0,
+  fetch: () => {
+    apiRequests++;
+    return respond();
+  },
+});
 let server: Bun.Subprocess | undefined;
 let origin = "";
 
@@ -131,4 +138,40 @@ test("W5 API failure is a 503 page with no internal detail", async () => {
   );
   expect(html).not.toContain("secret");
   expect(html).not.toContain("API returned");
+});
+
+async function expectFavicon(html: string) {
+  const icons = await select(html, 'head link[rel="icon"]');
+  expect(icons).toHaveLength(1);
+  expect(icons[0]?.attrs.href).toBe("/favicon.svg");
+  expect(icons[0]?.attrs.type).toBe("image/svg+xml");
+}
+
+test("C4 the profile page links one SVG favicon in its head", async () => {
+  const { status, html } = await load(() => Response.json(fixture));
+  expect(status).toBe(200);
+  await expectFavicon(html);
+});
+
+test("C5 the 404 and 503 pages link the same favicon", async () => {
+  const missing = await load(() =>
+    Response.json({ error: "profile_not_found" }, { status: 404 }),
+  );
+  expect(missing.status).toBe(404);
+  await expectFavicon(missing.html);
+
+  const down = await load(() => new Response("down", { status: 500 }));
+  expect(down.status).toBe(503);
+  await expectFavicon(down.html);
+});
+
+test("C6 /favicon.svg is served as a static SVG without calling the API", async () => {
+  const before = apiRequests;
+  const response = await fetch(`${origin}/favicon.svg`);
+  expect(response.status).toBe(200);
+  expect(response.headers.get("content-type") ?? "").toStartWith("image/svg+xml");
+  expect(await response.text()).toBe(
+    await Bun.file(`${webDir}public/favicon.svg`).text(),
+  );
+  expect(apiRequests).toBe(before);
 });
