@@ -5,3 +5,9 @@ target/
 .env
 .env.*
 .DS_Store
+
+# Software factory state (spec/05-factory.md)
+factory/board.json
+factory/board.json.tmp
+factory/jobs/
+.claude/worktrees/
